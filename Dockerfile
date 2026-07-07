@@ -24,7 +24,16 @@ ADD go.mod go.sum ./
 ADD relaykit/go.mod ./relaykit/go.mod
 ADD tokenkit/go.mod ./tokenkit/go.mod
 ADD pluginkit/go.mod ./pluginkit/go.mod
-RUN go mod download
+RUN set -eux; \
+    for attempt in 1 2 3 4 5; do \
+        if go mod download; then \
+            exit 0; \
+        fi; \
+        if [ "$attempt" = "5" ]; then \
+            exit 1; \
+        fi; \
+        sleep $((attempt * 10)); \
+    done
 
 COPY . .
 COPY --from=builder /build/web/dist ./web/dist
